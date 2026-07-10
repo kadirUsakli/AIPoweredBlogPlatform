@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapay Zeka Destekli Blog Platformu</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+
+        .layout {
+            display: flex;
+            max-width: 1100px;
+            margin: auto;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .sidebar {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+            color: #1a73e8;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 10px;
+        }
+
+        .category-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .category-list li {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f0f2f5;
+            cursor: pointer;
+            color: #333;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+
+        .category-list li:hover {
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            font-weight: bold;
+            padding-left: 15px;
+        }
+
+        .main-content {
+            flex: 3;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #1a73e8;
+            text-align: center;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        h2 {
+            color: #333;
+            margin-top: 30px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        button {
+            background-color: #1a73e8;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #1557b0;
+        }
+
+        .post-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #fafafa;
+        }
+
+        .post-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #202124;
+            margin-bottom: 5px;
+        }
+
+        .post-meta {
+            font-size: 0.9em;
+            color: #5f6368;
+            margin-bottom: 15px;
+        }
+
+        .post-content {
+            color: #3c4043;
+            line-height: 1.6;
+        }
+
+        .btn-logout {
+            background-color: #dc3545;
+            padding: 8px 15px;
+            font-size: 14px;
+            width: auto;
+            float: right;
+            margin-top: -40px;
+        }
+
+        .btn-logout:hover {
+            background-color: #c82333;
+        }
+
+        /* Arama çubuğu özel stili */
+        .search-bar {
+            border: 2px solid #1a73e8;
+            font-size: 1.1em;
+            padding-left: 40px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%231a73e8" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat 12px center;
+            background-color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <div class="sidebar">
+            <h2>📂 Kategoriler</h2>
+            <ul class="category-list" id="sidebarCategoryList">
+                <li onclick="displayPosts(allPosts)">🌟 Tüm Yazılar</li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <h1 id="pageTitle">Blog Yönetim Paneli</h1>
+
+            <h2>1. Yeni Kategori Ekle</h2>
+            <div class="form-group">
+                <input type="text" id="categoryName" placeholder="Kategori Adı (Örn: Yazılım, Yapay Zeka)">
+            </div>
+            <button onclick="addCategory()">Kategori Kaydet</button>
+
+            <h2>2. Yeni Yazı Ekle</h2>
+            <div class="form-group">
+                <input type="text" id="postTitle" placeholder="Yazı Başlığı">
+            </div>
+            <div class="form-group">
+                <select id="postCategory">
+                    <option value="">Lütfen kategori seçiniz...</option>
+                </select>
+            </div>
+            <div class="form-group" style="text-align: right; margin-bottom: 5px;">
+                <button type="button" onclick="generateAIContent()" id="aiGenerateBtn"
+                    style="background-color: #28a745; width: auto; font-size: 14px; padding: 8px 15px;">AI ile
+                    Oluştur</button>
+            </div>
+            <div class="form-group">
+                <textarea id="postContent" rows="4" placeholder="Yazınızın içeriği..."></textarea>
+            </div>
+            <button onclick="addPost()">Yazıyı Yayına Al</button>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px;">
+                <h2 id="listTitle" style="margin-top: 0;">3. Yayındaki Yazılar</h2>
+            </div>
+
+            <div class="form-group">
+                <input type="text" id="searchInput" class="search-bar" placeholder="Yazı başlığı veya içeriğinde ara..."
+                    oninput="searchPosts()">
+            </div>
+
+            <div id="postsList">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        if (!localStorage.getItem('user')) { window.location.href = '/login.html'; }
+
+        let allPosts = [];
+
+        window.onload = function () {
+            const user = JSON.parse(localStorage.getItem('user'));
+            const title = document.getElementById('pageTitle');
+            title.innerHTML = `Blog Platformu <br><span style="font-size: 0.5em; color: #555;">Hoş geldin, ${user.fullName}</span> <button onclick="logout()" class="btn-logout">Çıkış Yap</button>`;
+
+            loadCategories();
+            loadPosts();
+        };
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/login.html';
+        }
+
+        function loadCategories() {
+            fetch('/rest/api/categories/list')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('postCategory');
+                    const sidebarList = document.getElementById('sidebarCategoryList');
+
+                    select.innerHTML = '<option value="">Bir kategori seçiniz</option>';
+                    sidebarList.innerHTML = '<li onclick="displayPosts(allPosts)">🌟 Tüm Yazılar</li>';
+
+                    data.forEach(cat => {
+                        select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+                        sidebarList.innerHTML += `<li onclick="filterPosts(${cat.id}, '${cat.name}')">📁 ${cat.name}</li>`;
+                    });
+                });
+        }
+
+        function addCategory() {
+            const name = document.getElementById('categoryName').value;
+            if (!name) { alert("Kategori adı boş olamaz!"); return; }
+
+            fetch('/rest/api/categories/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            }).then(() => {
+                alert("Kategori Eklendi!");
+                document.getElementById('categoryName').value = '';
+                loadCategories();
+            });
+        }
+
+        function addPost() {
+            const title = document.getElementById('postTitle').value;
+            const content = document.getElementById('postContent').value;
+            const categoryId = document.getElementById('postCategory').value;
+
+            if (!title || !content || !categoryId) { alert("Lütfen tüm alanları doldurun!"); return; }
+
+            const postData = {
+                title: title,
+                content: content,
+                category: { id: categoryId }
+            };
+
+            fetch('/rest/api/posts/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(postData)
+            }).then(() => {
+                alert("Yazı Yayına Alındı!");
+                document.getElementById('postTitle').value = '';
+                document.getElementById('postContent').value = '';
+                loadPosts();
+            });
+        }
+
+        async function generateAIContent() {
+            const title = document.getElementById('postTitle').value;
+            const categorySelect = document.getElementById('postCategory');
+            let categoryName = "";
+
+            if (categorySelect.value !== "") {
+                categoryName = categorySelect.options[categorySelect.selectedIndex].text;
+            }
+
+            if (!title) {
+                alert("Lütfen önce bir yazı başlığı girin!");
+                return;
+            }
+
+            const btn = document.getElementById('aiGenerateBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ Oluşturuluyor...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/rest/api/ai/suggest-content', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: title, categoryName: categoryName })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Bilinmeyen bir hata oluştu');
+                }
+
+                document.getElementById('postContent').value = data.suggestion;
+            } catch (error) {
+                alert('Hata: ' + error.message);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function loadPosts() {
+            fetch('/rest/api/posts/list')
+                .then(response => response.json())
+                .then(data => {
+                    allPosts = data.reverse();
+                    displayPosts(allPosts);
+                });
+        }
+
+        function filterPosts(categoryId, categoryName) {
+            document.getElementById('listTitle').innerText = `3. Seçili Kategori: ${categoryName}`;
+            document.getElementById('searchInput').value = ''; // Kategori seçilince aramayı temizle
+            const filtered = allPosts.filter(post => post.category && post.category.id === categoryId);
+            displayPosts(filtered);
+        }
+
+        // ARAMA FONKSİYONU
+        function searchPosts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+
+            const filtered = allPosts.filter(post =>
+                post.title.toLowerCase().includes(query) ||
+                post.content.toLowerCase().includes(query)
+            );
+
+            displayPosts(filtered);
+
+            if (query.length > 0) {
+                document.getElementById('listTitle').innerText = `🔍 Arama Sonuçları: "${query}"`;
+            } else {
+                document.getElementById('listTitle').innerText = "3. Yayındaki Tüm Yazılar";
+            }
+        }
+
+        function displayPosts(postsToDisplay) {
+            if (postsToDisplay === allPosts) {
+                document.getElementById('listTitle').innerText = "3. Yayındaki Tüm Yazılar";
+                document.getElementById('searchInput').value = ''; // Tüm yazılar denince aramayı temizle
+            }
+
+            const postsList = document.getElementById('postsList');
+            postsList.innerHTML = '';
+            if (postsToDisplay.length === 0) {
+                postsList.innerHTML = '<p style="color: #777;">Bu kriterlere uygun yazı bulunamadı.</p>';
+                return;
+            }
+            postsToDisplay.forEach(post => {
+                let catName = post.category ? post.category.name : "Kategorisiz";
+                let date = post.createdAt ? new Date(post.createdAt).toLocaleString('tr-TR') : "Tarih Yok";
+                postsList.innerHTML += `
+                <div class="post-card">
+                    <div class="post-title">${post.title}</div>
+                    <div class="post-meta">📂 Kategori: <strong>${catName}</strong> | 🕒 Tarih: ${date}</div>
+                    <div class="post-content">${post.content}</div>
+                </div>
+            `;
+            });
+        }
+    </script>
+</body>
+
+</html>
